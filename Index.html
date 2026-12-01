@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Wrapped — Friend Group Superlatives</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            darkbg: '#09090b',
+            cardbg: '#121217',
+            cardborder: '#272732',
+            accentpurple: '#8b5cf6',
+            accentcyan: '#06b6d4',
+            accentpink: '#ec4899',
+            accentlime: '#84cc16'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #c084fc 0%, #38bdf8 50%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-header {
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .superlative-card {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .superlative-card:hover {
+      border-color: rgba(139, 92, 246, 0.45);
+      box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.18);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272732;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f50;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-purple-500/30 selection:text-purple-200">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Sticky Top Navigation & Progress Header -->
+  <header class="glass-header sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
+              <i data-lucide="trophy" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 id="header-event-title" class="font-display font-bold text-lg sm:text-xl tracking-tight text-white leading-tight">
+                2026 Wrapped: Superlatives
+              </h1>
+              <p class="text-xs text-zinc-400">55 Official Categories • Vote &amp; Share Results</p>
+            </div>
+          </div>
+
+          <!-- Mobile Submit CTA -->
+          <button onclick="openSubmitModal()" class="md:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-semibold shadow-md active:scale-95 transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Submit
+          </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 self-start md:self-auto w-full md:w-auto justify-between md:justify-start">
+          <button onclick="switchTab('vote')" id="tab-btn-vote" class="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-purple-600 text-white shadow">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span>Vote (<span id="nav-progress-count">0</span>/55)</span>
+          </button>
+          <button onclick="switchTab('setup')" id="tab-btn-setup" class="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Host Setup</span>
+          </button>
+          <button onclick="switchTab('results')" id="tab-btn-results" class="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Tally &amp; Winners</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Submit CTA -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="openSubmitModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 hover:opacity-95 text-white text-sm font-semibold shadow-lg shadow-purple-500/20 active:scale-95 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Finish &amp; Submit Ballot</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin Progress Bar -->
+      <div class="w-full h-1.5 bg-zinc-800/90 rounded-full overflow-hidden mt-3">
+        <div id="top-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-cyan-400 to-pink-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: VOTING VIEW                         -->
+    <!-- ========================================== -->
+    <section id="view-vote" class="space-y-6">
+      <!-- Hero / Voter Name & Filter Bar -->
+      <div class="rounded-2xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-purple-950/30 border border-zinc-800 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-medium">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i> Official End-of-Year Ballot
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
+              Cast Your <span class="gradient-text">Superlative Votes</span>
+            </h2>
+            <p class="text-sm text-zinc-400 max-w-2xl">
+              Tap a friend's name on each card (or type a custom write-in for duos, trios, or honorable mentions). Your votes auto-save in your browser!
+            </p>
+          </div>
+
+          <!-- Voter Name Input -->
+          <div class="w-full lg:w-72 bg-zinc-950/80 border border-zinc-800 rounded-xl p-3.5">
+            <label for="voter-name-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              Your Name (Voter)
+            </label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="voter-name-input"
+                placeholder="Enter your name..."
+                oninput="saveVoterName(this.value)"
+                class="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 focus:border-purple-500 rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none transition"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="mt-5 pt-5 border-t border-zinc-800/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="category-search"
+              oninput="renderCategories()"
+              placeholder="Search 55 categories (e.g., Valorant, bus, yapper, anime, milk...)"
+              class="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition"
+            />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="category-filter" onchange="renderCategories()" class="px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl text-sm text-zinc-200 focus:outline-none">
+              <option value="all">All Categories (55)</option>
+              <option value="unvoted">Unvoted Only</option>
+              <option value="voted">Voted Only</option>
+              <option value="gaming">Gaming &amp; Valorant</option>
+              <option value="chaos">Chaos &amp; Lore</option>
+            </select>
+
+            <button onclick="resetMyVotesConfirm()" title="Clear my current votes" class="p-2.5 bg-zinc-950 hover:bg-red-950/40 border border-zinc-800 hover:border-red-500/40 text-zinc-400 hover:text-red-400 rounded-xl transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Grid -->
+      <div id="categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Bottom Submit Callout -->
+      <div class="rounded-2xl bg-gradient-to-r from-purple-900/40 via-zinc-900 to-cyan-900/40 border border-purple-500/30 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">Done picking your winners?</h3>
+          <p class="text-sm text-zinc-300">Generate your Ballot Code to send to the group chat or Discord webhook.</p>
+        </div>
+        <button onclick="openSubmitModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:opacity-95 text-white font-semibold shadow-lg shadow-purple-500/25 active:scale-95 transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Review &amp; Submit Ballot</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: HOST SETUP & SHAREABLE LINK         -->
+    <!-- ========================================== -->
+    <section id="view-setup" class="hidden space-y-6">
+      <div class="rounded-2xl bg-cardbg border border-cardborder p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-white">Host Setup &amp; Friend Roster</h2>
+            <p class="text-sm text-zinc-400 mt-1">
+              Customize your friend group names and generate a custom invite link. Anyone who opens your link will immediately get your exact friend roster!
+            </p>
+          </div>
+          <button onclick="copyInviteLink()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-500/20 active:scale-95 transition shrink-0">
+            <i data-lucide="link" class="w-4 h-4"></i>
+            <span>Copy Shareable Invite Link</span>
+          </button>
+        </div>
+
+        <!-- Event Title & Optional Discord Webhook -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Awards Event Title
+            </label>
+            <input
+              type="text"
+              id="setup-event-title"
+              value="2026 Wrapped: Friend Group Superlatives"
+              oninput="updateEventTitle(this.value)"
+              class="w-full px-4 py-2.5 bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl text-sm text-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Optional Discord Webhook URL (Auto-Send Ballots)
+            </label>
+            <input
+              type="url"
+              id="setup-webhook-url"
+              placeholder="https://discord.com/api/webhooks/..."
+              oninput="updateWebhookUrl(this.value)"
+              class="w-full px-4 py-2.5 bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl text-sm text-white placeholder-zinc-600 focus:outline-none"
+            />
+            <p class="text-[11px] text-zinc-500 mt-1">
+              If added, clicking "Copy Shareable Invite Link" includes this webhook so friends' ballots post straight to your Discord channel!
+            </p>
+          </div>
+        </div>
+
+        <!-- Friend Roster Editor -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Friend Group Roster (<span id="roster-count">0</span> Members)
+            </label>
+            <button onclick="clearRoster()" class="text-xs text-red-400 hover:text-red-300 font-medium">
+              Clear All Names
+            </button>
+          </div>
+
+          <!-- Add Friend Input -->
+          <form onsubmit="addFriendFromInput(event)" class="flex gap-2">
+            <input
+              type="text"
+              id="new-friend-input"
+              placeholder="Add a friend's name or nickname (e.g., Tyler, Kev, Maya)..."
+              class="flex-1 px-4 py-2.5 bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none"
+            />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition inline-flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add
+            </button>
+          </form>
+
+          <!-- Roster Pills -->
+          <div id="roster-list" class="flex flex-wrap gap-2 pt-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- GitHub Pages Quick Deployment Guide -->
+        <div class="rounded-xl bg-zinc-950/90 border border-zinc-800 p-5 space-y-2.5">
+          <div class="flex items-center gap-2 text-cyan-400 font-semibold text-sm">
+            <i data-lucide="github" class="w-4 h-4"></i>
+            <span>How to Host This on GitHub Pages (Takes 2 Minutes)</span>
+          </div>
+          <ol class="list-decimal list-inside text-xs sm:text-sm text-zinc-400 space-y-1.5 leading-relaxed">
+            <li>Save this single file as <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">index.html</code>.</li>
+            <li>Create a new public repository on <strong>GitHub</strong> (e.g., <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">2026-superlatives</code>) and upload <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">index.html</code>.</li>
+            <li>Go to <strong>Settings → Pages</strong>, set Branch to <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">main</code> (root), and click <strong>Save</strong>.</li>
+            <li>Open your live GitHub Pages URL, add your friends above, and click <strong>Copy Shareable Invite Link</strong> to send to your group chat!</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: LIVE TALLY & WINNERS DASHBOARD      -->
+    <!-- ========================================== -->
+    <section id="view-results" class="hidden space-y-6">
+      <!-- Ballot Importer Box -->
+      <div class="rounded-2xl bg-cardbg border border-cardborder p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-white">Live Tally &amp; Winners Dashboard</h2>
+            <p class="text-sm text-zinc-400">
+              Paste submitted Ballot Codes below (one per line) to automatically calculate the winners across all 55 superlatives.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="includeMyOwnBallotInTally()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5 text-purple-400"></i> Include My Current Ballot
+            </button>
+            <button onclick="copyWinnersAnnouncement()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-95 text-white text-xs font-semibold shadow transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Winners Announcement
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <textarea
+            id="tally-codes-input"
+            rows="4"
+            oninput="computeTally()"
+            placeholder="Paste friends' Ballot Codes here (one code per line)..."
+            class="w-full p-3.5 bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-xl text-xs font-mono text-zinc-300 placeholder-zinc-600 focus:outline-none"
+          ></textarea>
+          <div class="flex items-center justify-between mt-2 text-xs text-zinc-400">
+            <span id="tally-ballot-summary">0 valid ballots loaded</span>
+            <button onclick="document.getElementById('tally-codes-input').value=''; computeTally();" class="text-zinc-500 hover:text-zinc-300">
+              Clear Codes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aggregated Results Grid -->
+      <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: SUBMIT & SHARE BALLOT               -->
+  <!-- ========================================== -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold text-white">Your Ballot is Ready! 🎉</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">
+            You voted on <strong id="modal-vote-count" class="text-purple-400">0 / 55</strong> superlatives.
+          </p>
+        </div>
+        <button onclick="closeSubmitModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Discord Webhook Direct Submit (Shown if configured) -->
+      <div id="webhook-submit-box" class="hidden rounded-xl bg-indigo-950/50 border border-indigo-500/40 p-4 space-y-2.5">
+        <div class="flex items-center gap-2 text-indigo-300 text-xs font-semibold">
+          <i data-lucide="webhook" class="w-4 h-4"></i>
+          <span>Direct Discord Submission Enabled</span>
+        </div>
+        <p class="text-xs text-zinc-300">
+          Send your ballot straight to the group's Discord channel with one click!
+        </p>
+        <button id="send-webhook-btn" onclick="sendBallotToDiscord()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> Send Directly to Discord
+        </button>
+      </div>
+
+      <!-- Copyable Ballot Code -->
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          Your Official Ballot Code (Send to Host / Group Chat)
+        </label>
+        <textarea
+          id="generated-ballot-code"
+          readonly
+          rows="4"
+          class="w-full p-3 bg-zinc-950 border border-zinc-800 rounded-xl text-xs font-mono text-emerald-400 focus:outline-none select-all"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button onclick="copyBallotCode()" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:opacity-95 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow">
+          <i data-lucide="copy" class="w-4 h-4"></i> Copy Ballot Code
+        </button>
+        <button onclick="copyReadableSummary()" class="py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4"></i> Copy Readable Text
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CONFIRMATION DIALOG (NO alert())    -->
+  <!-- ========================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 id="confirm-title" class="font-display text-lg font-bold text-white">Are you sure?</h3>
+      <p id="confirm-message" class="text-sm text-zinc-400">This action cannot be undone.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium">
+          Cancel
+        </button>
+        <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ALL 55 SUPERLATIVE CATEGORIES (CLEANED & CATEGORIZED)
+    // =========================================================================
+    const SUPERLATIVES = [
+      { id: 1,  title: "Most likely to have a good year next year", emoji: "✨", tag: "vibes" },
+      { id: 2,  title: "Best dressed", emoji: "🧥", tag: "vibes" },
+      { id: 3,  title: "Was the most jolly", emoji: "🎅", tag: "vibes" },
+      { id: 4,  title: "Was the crankiest", emoji: "😤", tag: "chaos" },
+      { id: 5,  title: "Always late", emoji: "⏰", tag: "chaos" },
+      { id: 6,  title: "Had no sense of direction", emoji: "🧭", tag: "chaos" },
+      { id: 7,  title: "Played the most games", emoji: "🎮", tag: "gaming" },
+      { id: 8,  title: "Had the most playtime on 1 or 2 games", emoji: "🕹️", tag: "gaming" },
+      { id: 9,  title: "Best duo", emoji: "👯", tag: "vibes" },
+      { id: 10, title: "Best trio", emoji: "🔱", tag: "vibes" },
+      { id: 11, title: "Luckiest student", emoji: "🍀", tag: "vibes" },
+      { id: 12, title: "Had the most injuries", emoji: "🩹", tag: "chaos" },
+      { id: 13, title: "Was sick the most", emoji: "🤒", tag: "chaos" },
+      { id: 14, title: "Most funny", emoji: "😂", tag: "vibes" },
+      { id: 15, title: "Least funny", emoji: "🦗", tag: "chaos" },
+      { id: 16, title: "Had the most laughs", emoji: "🤣", tag: "vibes" },
+      { id: 17, title: "Needed help the most", emoji: "🆘", tag: "chaos" },
+      { id: 18, title: "Had the best academics", emoji: "📚", tag: "vibes" },
+      { id: 19, title: "Was the most selfless", emoji: "🤍", tag: "vibes" },
+      { id: 20, title: "Most caring", emoji: "🫶", tag: "vibes" },
+      { id: 21, title: "Ultimate yapper", emoji: "🗣️", tag: "chaos" },
+      { id: 22, title: "Had Spotify on LOOOP", emoji: "🎧", tag: "vibes" },
+      { id: 23, title: "Didn't think too hard this year", emoji: "🧠", tag: "chaos" },
+      { id: 24, title: "Most deaths in a single match of Valorant", emoji: "💀", tag: "gaming" },
+      { id: 25, title: "Spent the most money", emoji: "💸", tag: "chaos" },
+      { id: 26, title: "Most time played in a single-player game", emoji: "🗡️", tag: "gaming" },
+      { id: 27, title: "Most likely to get stuck in a dumpster", emoji: "🗑️", tag: "chaos" },
+      { id: 28, title: "Most people yapped to", emoji: "📢", tag: "chaos" },
+      { id: 29, title: "Had the most people yap to them", emoji: "👂", tag: "vibes" },
+      { id: 30, title: "Didn't care what others think", emoji: "😎", tag: "vibes" },
+      { id: 31, title: "Had the most breakups", emoji: "💔", tag: "chaos" },
+      { id: 32, title: "Was the most sociable", emoji: "🦋", tag: "vibes" },
+      { id: 33, title: "Most events attended", emoji: "🎟️", tag: "vibes" },
+      { id: 34, title: "Most likely to get hit by a bus", emoji: "🚌", tag: "chaos" },
+      { id: 35, title: "Watched the most movies", emoji: "🎬", tag: "vibes" },
+      { id: 36, title: "Didn't watch TV this year", emoji: "📵", tag: "vibes" },
+      { id: 37, title: "Had a project flop", emoji: "📉", tag: "chaos" },
+      { id: 38, title: "Most milk spilled", emoji: "🥛", tag: "chaos" },
+      { id: 39, title: "The picky eater", emoji: "🍽️", tag: "chaos" },
+      { id: 40, title: "Had the most animals interact with them in 1 day", emoji: "🐾", tag: "vibes" },
+      { id: 41, title: "Got hit by a bus x2", emoji: "🚑", tag: "chaos" },
+      { id: 42, title: "Had the battle bus sing the intro song to One Piece over 300 times", emoji: "🏴‍☠️", tag: "gaming" },
+      { id: 43, title: "Most likely to get full boxed", emoji: "📦", tag: "gaming" },
+      { id: 44, title: "Most likely to miss every shot in Valorant", emoji: "🎯", tag: "gaming" },
+      { id: 45, title: "Most likely to fall off of Abyss", emoji: "🕳️", tag: "gaming" },
+      { id: 46, title: "Felt acoustic", emoji: "🎸", tag: "chaos" },
+      { id: 47, title: "Most autizam", emoji: "🧩", tag: "chaos" },
+      { id: 48, title: "Most sitcoms consumed", emoji: "📺", tag: "vibes" },
+      { id: 49, title: "Most references made", emoji: "👉", tag: "chaos" },
+      { id: 50, title: "Most anime watched", emoji: "⛩️", tag: "vibes" },
+      { id: 51, title: "Most lesbian", emoji: "🏳️‍🌈", tag: "vibes" },
+      { id: 52, title: "Most likely to touch grass", emoji: "🌱", tag: "vibes" },
+      { id: 53, title: "Most likely to rage quit", emoji: "🤬", tag: "gaming" },
+      { id: 54, title: "Most likely to tap into sleep phonk at night", emoji: " phonk  phonk  phonk", customEmoji: "🔊", tag: "chaos" },
+      { id: 55, title: "Had the best year", emoji: "🏆", tag: "vibes" }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE KEYS
+    // =========================================================================
+    const STORAGE_KEYS = {
+      ROSTER: 'superlatives_2026_roster',
+      TITLE: 'superlatives_2026_title',
+      WEBHOOK: 'superlatives_2026_webhook',
+      VOTES: 'superlatives_2026_votes',
+      VOTER: 'superlatives_2026_voter_name'
+    };
+
+    let state = {
+      eventTitle: "2026 Wrapped: Friend Group Superlatives",
+      roster: ["Alex", "Jordan", "Sam", "Taylor", "Chris", "Morgan"],
+      webhookUrl: "",
+      voterName: "",
+      votes: {} // { [categoryId]: "Selected Name" }
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & URL PARAMETER PARSING
+    // =========================================================================
+    function initApp() {
+      // Load saved state from localStorage
+      try {
+        const savedTitle = localStorage.getItem(STORAGE_KEYS.TITLE);
+        const savedRoster = localStorage.getItem(STORAGE_KEYS.ROSTER);
+        const savedWebhook = localStorage.getItem(STORAGE_KEYS.WEBHOOK);
+        const savedVotes = localStorage.getItem(STORAGE_KEYS.VOTES);
+        const savedVoter = localStorage.getItem(STORAGE_KEYS.VOTER);
+
+        if (savedTitle) state.eventTitle = savedTitle;
+        if (savedRoster) state.roster = JSON.parse(savedRoster);
+        if (savedWebhook) state.webhookUrl = savedWebhook;
+        if (savedVotes) state.votes = JSON.parse(savedVotes);
+        if (savedVoter) state.voterName = savedVoter;
+      } catch (e) {
+        console.warn("Could not read localStorage:", e);
+      }
+
+      // Check URL query parameters (?title=...&friends=...&wh=...)
+      // This overrides local roster so shared GitHub Pages links work immediately!
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('title')) {
+        state.eventTitle = params.get('title');
+        localStorage.setItem(STORAGE_KEYS.TITLE, state.eventTitle);
+      }
+      if (params.has('friends')) {
+        const parsedFriends = params.get('friends')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+        if (parsedFriends.length > 0) {
+          state.roster = parsedFriends;
+          localStorage.setItem(STORAGE_KEYS.ROSTER, JSON.stringify(state.roster));
+        }
+      }
+      if (params.has('wh')) {
+        state.webhookUrl = params.get('wh');
+        localStorage.setItem(STORAGE_KEYS.WEBHOOK, state.webhookUrl);
+      }
+
+      // Sync UI inputs
+      document.getElementById('header-event-title').textContent = state.eventTitle;
+      document.getElementById('setup-event-title').value = state.eventTitle;
+      document.getElementById('setup-webhook-url').value = state.webhookUrl;
+      document.getElementById('voter-name-input').value = state.voterName;
+
+      renderRoster();
+      renderCategories();
+      updateProgressUI();
+      computeTally();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION TABS
+    // =========================================================================
+    function switchTab(tabName) {
+      const views = ['vote', 'setup', 'results'];
+      views.forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tab-btn-${v}`);
+        if (v === tabName) {
+          section.classList.remove('hidden');
+          btn.classList.add('bg-purple-600', 'text-white', 'shadow');
+          btn.classList.remove('text-zinc-400', 'hover:text-white');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('bg-purple-600', 'text-white', 'shadow');
+          btn.classList.add('text-zinc-400', 'hover:text-white');
+        }
+      });
+      if (tabName === 'results') {
+        computeTally();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. VOTING LOGIC & RENDERING
+    // =========================================================================
+    function saveVoterName(val) {
+      state.voterName = val;
+      localStorage.setItem(STORAGE_KEYS.VOTER, val);
+    }
+
+    function selectVote(categoryId, nominee) {
+      const trimmed = nominee.trim();
+      if (!trimmed) {
+        delete state.votes[categoryId];
+      } else if (state.votes[categoryId] === trimmed) {
+        // Clicking the already selected button unselects it
+        delete state.votes[categoryId];
+      } else {
+        state.votes[categoryId] = trimmed;
+      }
+      localStorage.setItem(STORAGE_KEYS.VOTES, JSON.stringify(state.votes));
+      updateProgressUI();
+      renderCategories();
+    }
+
+    function handleCustomWriteIn(categoryId, value) {
+      const trimmed = value.trim();
+      if (trimmed) {
+        state.votes[categoryId] = trimmed;
+      } else {
+        delete state.votes[categoryId];
+      }
+      localStorage.setItem(STORAGE_KEYS.VOTES, JSON.stringify(state.votes));
+      updateProgressUI();
+      // Update card border state without losing input focus
+      const card = document.getElementById(`cat-card-${categoryId}`);
+      if (card) {
+        if (trimmed) {
+          card.classList.add('border-purple-500/60', 'bg-purple-950/10');
+          card.classList.remove('border-cardborder');
+        } else {
+          card.classList.remove('border-purple-500/60', 'bg-purple-950/10');
+          card.classList.add('border-cardborder');
+        }
+      }
+    }
+
+    function updateProgressUI() {
+      const votedCount = Object.keys(state.votes).length;
+      const total = SUPERLATIVES.length;
+      const pct = Math.round((votedCount / total) * 100);
+
+      document.getElementById('nav-progress-count').textContent = votedCount;
+      document.getElementById('top-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categories-grid');
+      const searchQuery = document.getElementById('category-search').value.toLowerCase().trim();
+      const filterType = document.getElementById('category-filter').value;
+
+      const filtered = SUPERLATIVES.filter(cat => {
+        const matchesSearch = cat.title.toLowerCase().includes(searchQuery) || `#${cat.id}`.includes(searchQuery);
+        if (!matchesSearch) return false;
+
+        const isVoted = Boolean(state.votes[cat.id]);
+        if (filterType === 'voted' && !isVoted) return false;
+        if (filterType === 'unvoted' && isVoted) return false;
+        if (filterType === 'gaming' && cat.tag !== 'gaming') return false;
+        if (filterType === 'chaos' && cat.tag !== 'chaos') return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 rounded-2xl bg-cardbg border border-cardborder">
+            <p class="text-zinc-400 text-sm">No categories matched your search or filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(cat => {
+        const selected = state.votes[cat.id] || "";
+        const isCustomSelected = selected && !state.roster.includes(selected);
+        const displayEmoji = cat.customEmoji || cat.emoji;
+
+        const pillsHtml = state.roster.map(friend => {
+          const isSelected = selected === friend;
+          return `
+            <button
+              type="button"
+              onclick="selectVote(${cat.id}, '${escapeQuotes(friend)}')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition active:scale-95 ${
+                isSelected
+                  ? 'bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-md shadow-purple-500/25 ring-1 ring-white/20'
+                  : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800'
+              }"
+            >
+              ${escapeHtml(friend)}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div id="cat-card-${cat.id}" class="superlative-card rounded-2xl bg-cardbg border ${
+            selected ? 'border-purple-500/60 bg-purple-950/10' : 'border-cardborder'
+          } p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-lg shrink-0">
+                  ${displayEmoji}
+                </span>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    Award #${cat.id}
+                  </span>
+                  <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug">
+                    ${escapeHtml(cat.title)}
+                  </h3>
+                </div>
+              </div>
+              ${
+                selected
+                  ? `<span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold">
+                      Voted
+                    </span>`
+                  : ''
+              }
+            </div>
+
+            <!-- Roster Buttons -->
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                ${pillsHtml}
+              </div>
+
+              <!-- Custom Write-in (Great for Best Duo / Trio or write-ins) -->
+              <div class="relative">
+                <input
+                  type="text"
+                  value="${isCustomSelected ? escapeHtml(selected) : ''}"
+                  oninput="handleCustomWriteIn(${cat.id}, this.value)"
+                  placeholder="${
+                    cat.id === 9
+                      ? 'Or type duo (e.g., Alex & Sam)...'
+                      : cat.id === 10
+                      ? 'Or type trio (e.g., Alex, Sam & Chris)...'
+                      : 'Or type custom write-in...'
+                  }"
+                  class="w-full px-3 py-1.5 bg-zinc-950/80 border border-zinc-800/90 focus:border-purple-500 rounded-lg text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none transition"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetMyVotesConfirm() {
+      openConfirmModal(
+        "Reset Your Ballot?",
+        "This will clear all of your selected votes on this device.",
+        () => {
+          state.votes = {};
+          localStorage.removeItem(STORAGE_KEYS.VOTES);
+          updateProgressUI();
+          renderCategories();
+          showToast("Your votes have been cleared.", "info");
+        }
+      );
+    }
+
+    // =========================================================================
+    // 6. HOST ROSTER & SHAREABLE LINK GENERATOR
+    // =========================================================================
+    function renderRoster() {
+      const container = document.getElementById('roster-list');
+      document.getElementById('roster-count').textContent = state.roster.length;
+
+      if (state.roster.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500">No names added yet. Add your friends above!</p>`;
+        return;
+      }
+
+      container.innerHTML = state.roster.map((friend, idx) => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-zinc-200">
+          <span>${escapeHtml(friend)}</span>
+          <button onclick="removeFriend(${idx})" class="text-zinc-500 hover:text-red-400 transition" title="Remove">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </span>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function addFriendFromInput(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-friend-input');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      // Support comma-separated quick paste (e.g., "Alex, Jordan, Sam")
+      const names = raw.split(',').map(n => n.trim()).filter(Boolean);
+      names.forEach(name => {
+        if (!state.roster.includes(name)) {
+          state.roster.push(name);
+        }
+      });
+
+      input.value = '';
+      localStorage.setItem(STORAGE_KEYS.ROSTER, JSON.stringify(state.roster));
+      renderRoster();
+      renderCategories();
+      showToast(`Added ${names.join(', ')} to the roster!`, "success");
+    }
+
+    function removeFriend(index) {
+      state.roster.splice(index, 1);
+      localStorage.setItem(STORAGE_KEYS.ROSTER, JSON.stringify(state.roster));
+      renderRoster();
+      renderCategories();
+    }
+
+    function clearRoster() {
+      state.roster = [];
+      localStorage.setItem(STORAGE_KEYS.ROSTER, JSON.stringify(state.roster));
+      renderRoster();
+      renderCategories();
+    }
+
+    function updateEventTitle(val) {
+      state.eventTitle = val.trim() || "2026 Wrapped: Friend Group Superlatives";
+      document.getElementById('header-event-title').textContent = state.eventTitle;
+      localStorage.setItem(STORAGE_KEYS.TITLE, state.eventTitle);
+    }
+
+    function updateWebhookUrl(val) {
+      state.webhookUrl = val.trim();
+      localStorage.setItem(STORAGE_KEYS.WEBHOOK, state.webhookUrl);
+    }
+
+    function copyInviteLink() {
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('title', state.eventTitle);
+      if (state.roster.length > 0) {
+        url.searchParams.set('friends', state.roster.join(','));
+      }
+      if (state.webhookUrl) {
+        url.searchParams.set('wh', state.webhookUrl);
+      }
+
+      copyTextToClipboard(url.toString());
+      showToast("Shareable invite link copied! Send it to your group chat.", "success");
+    }
+
+    // =========================================================================
+    // 7. BALLOT SUBMISSION & ENCODING
+    // =========================================================================
+    function generateBallotPayload() {
+      return {
+        v: 1,
+        voter: state.voterName.trim() || "Anonymous Friend",
+        ts: new Date().toISOString(),
+        votes: state.votes
+      };
+    }
+
+    function encodeBallotCode(payloadObj) {
+      const jsonStr = JSON.stringify(payloadObj);
+      // UTF-8 safe Base64 encoding
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      return `BALLOT26:${b64}`;
+    }
+
+    function decodeBallotCode(codeStr) {
+      const clean = codeStr.trim();
+      if (!clean.startsWith('BALLOT26:')) return null;
+      const b64 = clean.slice('BALLOT26:'.length);
+      const jsonStr = decodeURIComponent(escape(atob(b64)));
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed || typeof parsed.votes !== 'object') return null;
+      return parsed;
+    }
+
+    function openSubmitModal() {
+      const votedCount = Object.keys(state.votes).length;
+      document.getElementById('modal-vote-count').textContent = `${votedCount} / ${SUPERLATIVES.length}`;
+
+      const payload = generateBallotPayload();
+      const code = encodeBallotCode(payload);
+      document.getElementById('generated-ballot-code').value = code;
+
+      const webhookBox = document.getElementById('webhook-submit-box');
+      if (state.webhookUrl) {
+        webhookBox.classList.remove('hidden');
+      } else {
+        webhookBox.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('submit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyBallotCode() {
+      const code = document.getElementById('generated-ballot-code').value;
+      copyTextToClipboard(code);
+      showToast("Ballot Code copied! Paste it to the host.", "success");
+    }
+
+    function copyReadableSummary() {
+      const voter = state.voterName.trim() || "Anonymous";
+      let lines = [`🏆 ${state.eventTitle} — Ballot by ${voter}`, ``];
+      SUPERLATIVES.forEach(cat => {
+        const pick = state.votes[cat.id];
+        if (pick) {
+          lines.push(`${cat.emoji} ${cat.title}: **${pick}**`);
+        }
+      });
+      copyTextToClipboard(lines.join('\n'));
+      showToast("Readable ballot summary copied!", "success");
+    }
+
+    async function sendBallotToDiscord() {
+      if (!state.webhookUrl) return;
+      const btn = document.getElementById('send-webhook-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span>Sending...</span>`;
+
+      const payload = generateBallotPayload();
+      const code = encodeBallotCode(payload);
+
+      try {
+        const res = await fetch(state.webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: `🗳️ **New Superlatives Ballot Submitted by ${payload.voter}!** (${Object.keys(payload.votes).length}/55 voted)\n\`\`\`\n${code}\n\`\`\``
+          })
+        });
+        if (!res.ok) throw new Error("Webhook request failed");
+        showToast("Ballot sent straight to Discord!", "success");
+      } catch (err) {
+        showToast("Could not reach Discord webhook. Copy your Ballot Code manually instead!", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Send Directly to Discord`;
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. RESULTS TALLY & AGGREGATION ENGINE
+    // =========================================================================
+    function includeMyOwnBallotInTally() {
+      const code = encodeBallotCode(generateBallotPayload());
+      const textarea = document.getElementById('tally-codes-input');
+      const existing = textarea.value.trim();
+      if (existing.includes(code)) {
+        showToast("Your current ballot is already in the tally box!", "info");
+        return;
+      }
+      textarea.value = existing ? `${existing}\n${code}` : code;
+      computeTally();
+      showToast("Added your ballot to the tally!", "success");
+    }
+
+    function computeTally() {
+      const rawText = document.getElementById('tally-codes-input').value;
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      const validBallots = [];
+      lines.forEach(line => {
+        try {
+          const decoded = decodeBallotCode(line);
+          if (decoded) validBallots.push(decoded);
+        } catch (e) {
+          // Ignore malformed lines
+        }
+      });
+
+      const voterNames = validBallots.map(b => b.voter).join(', ');
+      document.getElementById('tally-ballot-summary').textContent =
+        validBallots.length > 0
+          ? `${validBallots.length} valid ballot(s) loaded (${voterNames})`
+          : `0 valid ballots loaded`;
+
+      const resultsGrid = document.getElementById('results-grid');
+
+      resultsGrid.innerHTML = SUPERLATIVES.map(cat => {
+        // Count votes per nominee (case-insensitive grouping, preserving nicest casing)
+        const tallyMap = {};
+        let totalVotesForCat = 0;
+
+        validBallots.forEach(ballot => {
+          const pick = ballot.votes[cat.id];
+          if (pick && pick.trim()) {
+            const key = pick.trim().toLowerCase();
+            if (!tallyMap[key]) {
+              tallyMap[key] = { label: pick.trim(), count: 0 };
+            }
+            tallyMap[key].count += 1;
+            totalVotesForCat += 1;
+          }
+        });
+
+        const sorted = Object.values(tallyMap).sort((a, b) => b.count - a.count);
+        const displayEmoji = cat.customEmoji || cat.emoji;
+
+        let bodyHtml = '';
+        if (sorted.length === 0) {
+          bodyHtml = `<p class="text-xs text-zinc-500 italic">No votes recorded yet.</p>`;
+        } else {
+          bodyHtml = sorted.map((entry, idx) => {
+            const pct = Math.round((entry.count / totalVotesForCat) * 100);
+            const isWinner = idx === 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold ${isWinner ? 'text-amber-300' : 'text-zinc-300'} flex items-center gap-1.5">
+                    ${isWinner ? '👑' : ''} ${escapeHtml(entry.label)}
+                  </span>
+                  <span class="text-zinc-400 font-mono">${entry.count} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${
+                    isWinner
+                      ? 'bg-gradient-to-r from-amber-400 via-purple-500 to-cyan-400'
+                      : 'bg-zinc-600'
+                  }" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        return `
+          <div class="rounded-2xl bg-cardbg border border-cardborder p-5 space-y-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${displayEmoji}</span>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">#${cat.id}</span>
+                <h3 class="font-display font-bold text-sm sm:text-base text-white">${escapeHtml(cat.title)}</h3>
+              </div>
+            </div>
+            <div class="space-y-2.5 pt-1">
+              ${bodyHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyWinnersAnnouncement() {
+      const rawText = document.getElementById('tally-codes-input').value;
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const validBallots = [];
+      lines.forEach(line => {
+        try {
+          const decoded = decodeBallotCode(line);
+          if (decoded) validBallots.push(decoded);
+        } catch (e) {}
+      });
+
+      if (validBallots.length === 0) {
+        showToast("Paste at least one ballot code first!", "error");
+        return;
+      }
+
+      let out = [`🏆 **${state.eventTitle.toUpperCase()} — OFFICIAL WINNERS** 🏆`, `_(Based on ${validBallots.length} ballots)_`, ``];
+
+      SUPERLATIVES.forEach(cat => {
+        const tallyMap = {};
+        validBallots.forEach(b => {
+          const pick = b.votes[cat.id];
+          if (pick && pick.trim()) {
+            const k = pick.trim().toLowerCase();
+            if (!tallyMap[k]) tallyMap[k] = { label: pick.trim(), count: 0 };
+            tallyMap[k].count++;
+          }
+        });
+        const sorted = Object.values(tallyMap).sort((a, b) => b.count - a.count);
+        if (sorted.length > 0) {
+          const topCount = sorted[0].count;
+          const winners = sorted.filter(s => s.count === topCount).map(s => s.label).join(' & ');
+          out.push(`${cat.customEmoji || cat.emoji} **${cat.title}:** ${winners} (${topCount} vote${topCount > 1 ? 's' : ''})`);
+        } else {
+          out.push(`${cat.customEmoji || cat.emoji} **${cat.title}:** _No votes_`);
+        }
+      });
+
+      copyTextToClipboard(out.join('\n'));
+      showToast("Full Winners Announcement copied to clipboard!", "success");
+    }
+
+    // =========================================================================
+    // 9. UTILITIES (CLIPBOARD, TOASTS, CONFIRM MODAL, ESCAPING)
+    // =========================================================================
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-red-950/95 border-red-500/50 text-red-200'
+          : type === 'info'
+          ? 'bg-zinc-900/95 border-zinc-700 text-zinc-200'
+          : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const btn = document.getElementById('confirm-action-btn');
+      btn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeQuotes(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    // Boot app on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
